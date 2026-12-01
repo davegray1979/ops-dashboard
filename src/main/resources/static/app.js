@@ -11,6 +11,8 @@
 
   var API = '/api';
   var DEFAULT_PRESET_DAYS = 30;
+  var THEME_KEY = 'ops-theme';
+  var DEFAULT_THEME = 'dark';
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -122,8 +124,39 @@
       chartOnTime: document.getElementById('chart-on-time'),
       chartTickets: document.getElementById('chart-tickets'),
       lateBody: document.getElementById('late-body'),
-      vendors: document.getElementById('vendors-list')
+      vendors: document.getElementById('vendors-list'),
+      themeToggle: document.getElementById('theme-toggle')
     };
+
+    // ---------- Theme ----------
+
+    function readStoredTheme() {
+      try {
+        var stored = root.localStorage.getItem(THEME_KEY);
+        return stored === 'light' || stored === 'dark' ? stored : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      var next = theme === 'dark' ? 'light' : 'dark';
+      els.themeToggle.textContent = 'Switch to ' + next + ' theme';
+      els.themeToggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+    }
+
+    applyTheme(readStoredTheme() || DEFAULT_THEME);
+
+    els.themeToggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        root.localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        // Storage blocked: the theme still switches, it just won't persist.
+      }
+    });
 
     var state = {
       today: null,
